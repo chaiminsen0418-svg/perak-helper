@@ -2,58 +2,52 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>霹靂幫手 PerakHelper</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
     body { background: linear-gradient(135deg, #d1fae5, #fef3c7, #e0f2fe); min-height: 100vh; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 480px; min-height: 100vh; background: linear-gradient(180deg, #ecfdf5 0%, #fffbeb 50%, #f0f9ff 100%); display: flex; flex-direction: column; padding-bottom: 75px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-    .header { background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); padding: 15px 16px; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-    .header h1 { font-size: 19px; font-weight: 900; color: #0f766e; }
+    .app { width: 100%; max-width: 480px; min-height: 100vh; background: linear-gradient(180deg, #ecfdf5 0%, #fffbeb 50%, #f0f9ff 100%); display: flex; flex-direction: column; padding-bottom: 80px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    .header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 14px 16px; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 15; }
+    .header h1 { font-size: 18px; font-weight: 900; color: #0f766e; }
     .header p { font-size: 11px; color: #475569; margin-top: 2px; }
-    .sos-btn { background: #dc2626; color: #fff; border: none; padding: 8px 13px; border-radius: 18px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .sos-btn { flex-shrink: 0; background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .content { padding: 15px; flex: 1; }
     .remote-banner { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1.5px solid #fdba74; border-radius: 16px; padding: 14px; margin-bottom: 12px; cursor: pointer; }
     .remote-banner h3 { font-size: 15px; color: #9a3412; margin-bottom: 4px; }
     .remote-banner p { font-size: 13px; color: #7c2d12; margin-bottom: 8px; line-height: 1.4; }
     .badge-orange { display: inline-block; background: #ea580c; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; }
     .ledger-grid { display: flex; gap: 10px; margin-bottom: 12px; }
-    .charity-box { flex: 1.2; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 12px; }
+    @media (max-width: 375px) { .ledger-grid { flex-direction: column; } }
+    .charity-box { flex: 1.15; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 12px; }
     .platform-box { flex: 1; background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 14px; padding: 12px; }
     .charity-box h3 { font-size: 12px; color: #be123c; font-weight: 800; }
     .charity-amt { font-size: 19px; font-weight: 900; color: #e11d48; margin: 3px 0; }
     .platform-box h3 { font-size: 12px; color: #0f766e; font-weight: 800; }
     .platform-amt { font-size: 19px; font-weight: 900; color: #0d9488; margin: 3px 0; }
-    .log-box { background: rgba(255,255,255,0.85); border: 1px solid #fecdd3; border-radius: 10px; padding: 9px; margin-bottom: 12px; font-size: 12px; color: #9f1239; font-weight: 600; }
+    .log-box { background: rgba(255,255,255,0.9); border: 1px solid #fecdd3; border-radius: 10px; padding: 9px 11px; margin-bottom: 12px; font-size: 12px; color: #9f1239; font-weight: 600; }
     .rule-banner { background: #fff; border: 1.5px solid #99f6e4; border-radius: 12px; padding: 11px; margin-bottom: 14px; font-size: 12px; color: #115e59; font-weight: 700; line-height: 1.4; }
-    .sec-title { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+    .sec-title { font-size: 17px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .srv-card { background: #fff; border-radius: 16px; padding: 15px; margin-bottom: 12px; border-left: 6px solid #0d9488; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-    .srv-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .srv-top h4 { font-size: 17px; color: #0f172a; font-weight: 800; }
+    .srv-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
+    .srv-top h4 { font-size: 16px; color: #0f172a; font-weight: 800; }
     .srv-card p { font-size: 13px; color: #475569; line-height: 1.4; }
     .order-card { background: #fff; border-radius: 14px; padding: 15px; margin-bottom: 12px; border: 1px solid #cbd5e1; }
     .order-card.forfeited { border-color: #dc2626; background: #fef2f2; }
     .split-tag { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 9px; font-size: 12px; color: #334155; font-weight: 700; margin: 6px 0; }
     .elder-box { background: #fff7ed; border-left: 4px solid #ea580c; padding: 9px; margin: 6px 0; border-radius: 6px; font-size: 12px; font-weight: 700; color: #9a3412; }
-    .receipt-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 9px; margin: 6px 0; border-radius: 8px; font-size: 12px; color: #166534; font-weight: 700; }
-    .receipt-pending { background: #fefce8; border: 1px dashed #ca8a04; padding: 9px; margin: 6px 0; border-radius: 8px; font-size: 12px; color: #854d0e; font-weight: 700; }
-    .map-box { margin: 8px 0; border-radius: 10px; overflow: hidden; border: 1.5px solid #99f6e4; }
-    .map-bar { background: #0f766e; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 10px; display: flex; justify-content: space-between; }
-    .map-bar a { color: #fef08a; font-weight: 800; }
-    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .map-bar { background: #0f766e; color: #fff; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 8px; display: flex; justify-content: space-between; margin: 6px 0; }
+    .map-bar a { color: #fef08a; font-weight: 800; text-decoration: none; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
-    .btn-dark { background: #1e293b; }
     .btn-green { background: #059669; }
-    .btn-sky { background: #0284c7; width: 100%; margin-top: 6px; }
-    .btn-amber { background: #d97706; width: 100%; margin-top: 6px; }
-    .btn-red { width: 100%; margin-top: 6px; background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
-    .btn-orange { width: 100%; background: #ea580c; margin-top: 8px; padding: 12px; font-size: 14px; }
-    .btn-blue { width: 100%; background: #2563eb; margin-top: 8px; padding: 12px; font-size: 14px; }
-    .btn-teal { width: 100%; background: #0d9488; padding: 13px; font-size: 15px; margin-top: 8px; }
-    .nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: rgba(255,255,255,0.95); border-top: 1px solid #cbd5e1; display: flex; padding: 11px 0; z-index: 15; }
+    .btn-wa { background: #16a34a; width: 100%; margin-top: 8px; padding: 12px; font-size: 14px; }
+    .btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+    .btn-blue { width: 100%; background: #2563eb; margin-top: 6px; padding: 11px; font-size: 14px; }
+    .nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: rgba(255,255,255,0.96); border-top: 1px solid #cbd5e1; display: flex; padding: 11px 0; z-index: 15; }
     .nav-item { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: #64748b; cursor: pointer; }
     .nav-item.active { color: #0d9488; font-weight: 900; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); justify-content: center; align-items: flex-end; z-index: 20; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); justify-content: center; align-items: flex-end; z-index: 25; }
     .modal.show { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; }
     input, select, textarea { width: 100%; padding: 10px; margin: 5px 0 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
@@ -63,14 +57,15 @@
     .role-tab.stu { background: #2563eb; color: #fff; }
     .role-tab.cit { background: #ea580c; color: #fff; }
     .card-box { background: #fff; padding: 14px; border-radius: 14px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+    .sync-badge { font-size: 11px; background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
   </style>
 </head>
-<body>
+<body onload="initApp()">
   <div class="app">
     <div class="header">
       <div><h1>霹靂幫手 PerakHelper</h1><p>📍 霹靂州 · 社區互助 / 外地孝親 / 大學生兼職</p></div>
-      <button class="sos-btn" onclick="alert('🆘 已觸發長者緊急求助警報，正在連線馬來西亞 999 救援熱線！')">🆘 長者 SOS</button>
+      <button class="sos-btn" onclick="triggerSOS()">🆘 長者 SOS</button>
     </div>
 
     <div id="tab-home" class="content">
@@ -79,7 +74,6 @@
         <p>人在吉隆坡、新加坡也能幫家中長輩叫人買菜、陪診看醫生，全程地圖定位與資金託管保障</p>
         <span class="badge-orange">立即替家中長輩預約協助 ➔</span>
       </div>
-
       <div class="ledger-grid">
         <div class="charity-box">
           <h3>❤️ 霹靂慈善基金池 (違規罰沒)</h3>
@@ -92,12 +86,9 @@
           <div style="font-size:11px;color:#115e59;">僅抽服務費 10%（收據墊付款 0 抽成）</div>
         </div>
       </div>
-
-      <div class="log-box" id="charity-logs">❤️ 慈善基金動態：暫無違規罰沒紀錄（所有愛心接單者目前皆表現良好）</div>
-
+      <div class="log-box" id="charity-logs">❤️ 慈善基金動態：正在同步雲端數據...</div>
       <div class="rule-banner">🧾 透明鐵律：代買東西與帶長輩看醫生必須上傳官方收據實報實銷；平台僅收取服務費 10% 維護費，接單者實拿 90%！</div>
-
-      <div class="sec-title">您好！今天需要什麼協助？</div>
+      <div class="sec-title"><span>您好！今天需要什麼協助？</span><span class="sync-badge" id="db-status">⏳ 連線中</span></div>
       <div class="srv-card" style="border-left-color:#0d9488" onclick="openModal('errand', true)">
         <div class="srv-top"><h4>🚗 代買跑腿</h4><span style="color:#0d9488;font-weight:800">RM 10.00 起</span></div>
         <p>巴剎買菜、超市採購、送藥到老家｜必須附購物收據實報實銷</p>
@@ -113,21 +104,31 @@
     </div>
 
     <div id="tab-orders" class="content hidden">
-      <div class="sec-title">我的服務訂單 (即時定位 & 收據核對)</div>
+      <div class="sec-title"><span>我的服務訂單</span><button onclick="loadOrders()" style="border:none;background:#e2e8f0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔄 刷新</button></div>
       <div id="orders-list"></div>
     </div>
 
     <div id="tab-provider" class="content hidden">
-      <div class="sec-title">接單中心 (平台僅抽 10% · 實拿 90%)</div>
+      <div class="sec-title">接單中心 (實拿 90%)</div>
       <div class="role-tabs">
-        <button id="btn-role-stu" class="role-tab stu" onclick="switchRole('student')">🎓 霹靂大學生兼職通道</button>
+        <button id="btn-role-stu" class="role-tab stu" onclick="switchRole('student')">🎓 霹靂大學生兼職</button>
         <button id="btn-role-cit" class="role-tab" onclick="switchRole('citizen')">🚗 私家車主 / 護工</button>
       </div>
-      <div id="stu-tip" style="background:#eff6ff;border:1px solid #93c5fd;padding:10px;border-radius:10px;font-size:12px;color:#1e40af;margin-bottom:10px;">
-        🎓 大學生專屬福利：平台僅抽成 10%（遠低於市場 20%），您實拿 90% 服務費 + 100% 收據墊付款全額退還！
-      </div>
       <div class="card-box">
-        <div id="kyc-status" style="font-weight:800;color:#d97706;margin-bottom:8px;">⚠️ 完成身份認證與愛心公約簽署即可開工</div>
+        <div id="kyc-status" style="font-weight:800;color:#d97706;margin-bottom:8px;">⚠️ 完成身份認證即可接單</div>
         <div id="kyc-form">
           <input id="inp-mykad" placeholder="輸入大馬卡號碼 MyKad (例：020815-08-1234)" />
           <div id="stu-fields">
+            <select id="inp-uni">
+              <option>UTAR 金寶拉曼大學</option>
+              <option>UPSI 丹絨馬林蘇丹依德理斯教育大學</option>
+              <option>UTP 國油大學</option>
+              <option>UiTM 霹靂分校</option>
+            </select>
+          </div>
+          <button class="btn btn-blue" onclick="submitKYC()">✅ 簽署愛心公約並認證</button>
+        </div>
+      </div>
+      <div class="sec-title">待接單任務池</div>
+      <div id="provider-orders-list"></div>
+    </div>

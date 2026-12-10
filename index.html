@@ -130,5 +130,138 @@
         </div>
       </div>
       <div class="sec-title">待接單任務池</div>
-      <div id="provider-orders-list"></div>
+          <div id="provider-orders-list"></div>
     </div>
+
+    <div class="nav">
+      <div id="nav-home" class="nav-item active" onclick="switchTab('home')">🏠 首頁預約</div>
+      <div id="nav-orders" class="nav-item" onclick="switchTab('orders')">📋 我的訂單</div>
+      <div id="nav-provider" class="nav-item" onclick="switchTab('provider')">💼 接單中心</div>
+    </div>
+  </div>
+
+  <div id="order-modal" class="modal">
+    <div class="modal-box">
+      <div class="srv-top" style="margin-bottom:10px;">
+        <h3 id="modal-title" style="color:#0f766e;">預約服務</h3>
+        <button onclick="closeModal()" style="border:none;background:#e2e8f0;padding:5px 10px;border-radius:8px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <label>📍 霹靂州地區</label>
+      <select id="inp-area">
+        <option>怡保 Ipoh</option><option>金寶 Kampar</option><option>太平 Taiping</option>
+        <option>安順 Teluk Intan</option><option>曼絨 / 實兆遠 Manjung / Sitiawan</option>
+        <option>丹絨馬林 Tanjong Malim</option><option>其他霹靂州地區</option>
+      </select>
+      <label>🏠 詳細地址 / 醫院 / 巴剎名稱</label>
+      <input id="inp-address" placeholder="例：怡保中央醫院 KPJ / 金寶新街場巴剎" />
+      <div id="elder-fields">
+        <label>👴 長輩姓名與聯絡電話</label>
+        <input id="inp-elder" placeholder="例：陳伯伯 012-3456789" />
+      </div>
+      <label>⏰ 預約日期與時間</label>
+      <input id="inp-time" placeholder="例：明天上午 10:00 或 盡快安排" />
+      <label>💰 預估服務費 (RM)</label>
+      <input id="inp-price" type="number" value="15" />
+      <label>📝 具體需求備註</label>
+      <textarea id="inp-notes" rows="2" placeholder="例：買兩斤菜心、一隻雞，記得拿收據"></textarea>
+      <button id="btn-submit-order" class="btn btn-wa" onclick="submitOrder()">🚀 確認下單並跳轉 WhatsApp 客服</button>
+    </div>
+  </div>
+ <script>
+    var H = 'https://';
+    var SB_URL = H + 'dskcaekzhacechpgxjid.supabase.co';
+    var SB_KEY = 'sb_publishable_m6r4hkt_Wy4MfHTg0d6KhQ_faW3ZPmW';
+    var ADMIN_WA = '601116459069';
+    var curSrv = '🚗 代買跑腿';
+    var orders = [];
+
+    async function sbFetch(path, method, body) {
+      var opts = { method: method || 'GET', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' } };
+      if (body) opts.body = JSON.stringify(body);
+      var r = await fetch(SB_URL + '/rest/v1/' + path, opts);
+      if (!r.ok) throw new Error(await r.text());
+      return await r.json();
+    }
+
+    function switchTab(tab) {
+      ['home', 'orders', 'provider'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab !== 'home') loadOrders();
+    }
+
+    function openModal(type, showElder) {
+      var cfg = { errand: { title: '🚗 預約代買跑腿', price: 10 }, care: { title: '❤️ 預約長者護工 (愛心守護)', price: 30 }, tutor: { title: '🎓 預約上門補習', price: 40 } };
+      curSrv = cfg[type].title;
+      document.getElementById('modal-title').innerText = curSrv;
+      document.getElementById('inp-price').value = cfg[type].price;
+      document.getElementById('elder-fields').classList.toggle('hidden', !showElder);
+      document.getElementById('order-modal').classList.add('show');
+    }
+
+    function closeModal() { document.getElementById('order-modal').classList.remove('show'); }
+
+    function triggerSOS() {
+      var msg = '🆘【緊急求助 SOS】我正在使用霹靂幫手 PerakHelper，家中長輩可能需要緊急協助，請盡快聯繫我！';
+      if (confirm('🆘 確定要透過 WhatsApp 發送長者緊急求助通知嗎？')) window.open(H + 'wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    async function submitOrder() {
+      var area = document.getElementById('inp-area').value, addr = document.getElementById('inp-address').value.trim();
+      var elder = document.getElementById('inp-elder').value.trim(), time = document.getElementById('inp-time').value.trim() || '盡快安排';
+      var price = parseFloat(document.getElementById('inp-price').value) || 15, notes = document.getElementById('inp-notes').value.trim();
+      if (!addr) { alert('請填寫詳細地址或地點！'); return; }
+      var btn = document.getElementById('btn-submit-order');
+      btn.disabled = true; btn.innerText = '⏳ 正在寫入雲端資料庫...';
+      var fullAddress = area + ' - ' + addr + (elder ? ' | 長輩: ' + elder : '') + ' | 時間: ' + time + (notes ? ' | 備註: ' + notes : '');
+      try {
+        var data = await sbFetch('orders', 'POST', [{ service_type: curSrv, address: fullAddress, status: 'pending', amount: price.toFixed(2) }]);
+        btn.disabled = false; btn.innerText = '🚀 確認下單並跳轉 WhatsApp 客服';
+        closeModal(); await loadOrders(); switchTab('orders');
+        var oid = (data && data[0]) ? '#' + data[0].id : '';
+        var waMsg = '您好【霹靂幫手 PerakHelper】，我提交了新預約 ' + oid + '：\n📌 服務：' + curSrv + '\n📍 地區：' + area + '\n🏠 地址：' + addr + '\n' + (elder ? '👴 長輩：' + elder + '\n' : '') + '⏰ 時間：' + time + '\n💰 費用：RM ' + price.toFixed(2) + '\n📝 備註：' + (notes || '無');
+        window.open(H + 'wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(waMsg), '_blank');
+      } catch (e) { btn.disabled = false; btn.innerText = '🚀 確認下單並跳轉 WhatsApp 客服'; alert('儲存失敗：' + e.message); }
+    }
+
+    async function loadOrders() {
+      try {
+        var data = await sbFetch('orders?select=*&order=created_at.desc', 'GET');
+        document.getElementById('db-status').innerText = '🟢 雲端同步 (' + data.length + '筆)';
+        orders = data || [];
+        var c = 0, p = 0, f = 0;
+        orders.forEach(function(o) { var a = parseFloat(o.amount)||0; if(o.status==='forfeited'){c+=a*0.9;f++;} else if(o.status==='completed'){p+=a*0.1;} });
+        document.getElementById('pool-amt').innerText = 'RM ' + c.toFixed(2);
+        document.getElementById('platform-amt').innerText = 'RM ' + p.toFixed(2);
+        document.getElementById('charity-logs').innerText = f > 0 ? '❤️ 慈善基金動態：累計 ' + f + ' 筆違規罰沒佣金已撥入慈善基金池！' : '❤️ 慈善基金動態：暫無違規罰沒紀錄（所有愛心接單者目前皆表現良好）';
+        var listEl = document.getElementById('orders-list'), provEl = document.getElementById('provider-orders-list');
+        if (!orders.length) {
+          listEl.innerHTML = '<div class="card-box" style="text-align:center;color:#64748b;">尚無預約訂單，快去首頁點擊服務體驗下單吧！</div>';
+          provEl.innerHTML = '<div class="card-box" style="text-align:center;color:#64748b;">暫無待接單任務</div>';
+          return;
+        }
+        listEl.innerHTML = orders.map(function(o) {
+          var amt = parseFloat(o.amount)||0, isF = o.status==='forfeited', isD = o.status==='completed', isA = o.status==='accepted';
+          var st = isF ? '<span style="color:#dc2626;font-weight:800;">🚨 違規罰沒（90% 捐慈善）</span>' : isD ? '<span style="color:#16a34a;font-weight:800;">✅ 服務完成（收據已核對）</span>' : isA ? '<span style="color:#0284c7;font-weight:800;">🚗 幫手已接單服務中</span>' : '<span style="color:#d97706;font-weight:800;">⏳ 等待接單中</span>';
+          var mapQ = encodeURIComponent(o.address.split('|')[0] + ' Perak Malaysia');
+          var mapUrl = H + 'https://google.com' + mapQ;
+          var btns = (!isD && !isF) ? '<div class="btn-row"><button class="btn btn-green" onclick="updateStatus(' + o.id + ', \'completed\')">🧾 核對收據並完成</button><button class="btn btn-red" onclick="updateStatus(' + o.id + ', \'forfeited\')">🚨 違規罰沒捐慈善</button></div>' : '';
+          return '<div class="order-card ' + (isF?'forfeited':'') + '"><div class="srv-top"><h4>' + o.service_type + ' #' + o.id + '</h4><span style="font-weight:900;color:#0f766e;">RM ' + amt.toFixed(2) + '</span></div><div style="font-size:12px;margin-bottom:6px;">狀態：' + st + '</div><div class="elder-box">📍 ' + o.address + '</div><div class="split-tag">💰 接單實拿 RM ' + (amt*0.9).toFixed(2) + ' (90%) ｜ 平台 RM ' + (amt*0.1).toFixed(2) + ' (10%)</div><div class="map-bar"><span>🗺️ 霹靂州地圖定位</span><a href="' + mapUrl + '" target="_blank">開啟地圖 ➔</a></div>' + btns + '</div>';
+        }).join('');
+        var pend = orders.filter(function(o) { return o.status === 'pending'; });
+        provEl.innerHTML = !pend.length ? '<div class="card-box" style="text-align:center;color:#64748b;">目前所有訂單都已被接走囉！</div>' : pend.map(function(o) {
+          return '<div class="order-card"><div class="srv-top"><h4>' + o.service_type + ' #' + o.id + '</h4><span style="color:#16a34a;font-weight:800;">實拿 RM ' + ((parseFloat(o.amount)||0)*0.9).toFixed(2) + '</span></div><div class="elder-box">📍 ' + o.address + '</div><button class="btn btn-blue" onclick="updateStatus(' + o.id + ', \'accepted\')">⚡ 立即搶單接下任務</button></div>';
+        }).join('');
+      } catch (e) { document.getElementById('db-status').innerText = '🔴 連線異常'; document.getElementById('charity-logs').innerText = '⚠️ 資料庫連線失敗：' + e.message; }
+    }
+
+    async function updateStatus(id, status) { try { await sbFetch('orders?id=eq.' + id, 'PATCH', { status: status }); await loadOrders(); } catch (e) { alert('更新失敗：' + e.message); } }
+    function switchRole(r) { document.getElementById('btn-role-stu').classList.toggle('stu', r==='student'); document.getElementById('btn-role-cit').classList.toggle('cit', r==='citizen'); document.getElementById('stu-fields').classList.toggle('hidden', r!=='student'); }
+    function submitKYC() { if (!document.getElementById('inp-mykad').value.trim()) { alert('請輸入大馬卡號碼 MyKad！'); return; } document.getElementById('kyc-status').innerHTML = '✅ 已通過實名認證與愛心公約簽署'; document.getElementById('kyc-status').style.color = '#16a34a'; document.getElementById('kyc-form').classList.add('hidden'); }
+    window.initApp = loadOrders;
+    loadOrders();
+  </script>
+</body>
+</html>
+

@@ -256,7 +256,24 @@
       } catch (e) { document.getElementById('db-status').innerText = '🔴 連線異常'; document.getElementById('charity-logs').innerText = '⚠️ 資料庫連線失敗：' + e.message; }
     }
 
-    async function updateStatus(id, status) { try { await sbFetch('orders?id=eq.' + id, 'PATCH', { status: status }); await loadOrders(); } catch (e) { alert('更新失敗：' + e.message); } }
+    var isAdmin = false;
+    async function updateStatus(id, status) {
+      if (status === 'completed' || status === 'forfeited') {
+        if (!isAdmin) {
+          var pwd = prompt('🔐 此操作僅限平台管理員執行，請輸入管理員密碼：');
+          if (pwd === null) return;
+          if (pwd !== '8888') {
+            alert('❌ 密碼錯誤，無權執行此操作！');
+            return;
+          }
+          isAdmin = true;
+        }
+      }
+      try {
+        await sbFetch('orders?id=eq.' + id, 'PATCH', { status: status });
+        await loadOrders();
+      } catch (e) { alert('更新失敗：' + e.message); }
+    }
     function switchRole(r) { document.getElementById('btn-role-stu').classList.toggle('stu', r==='student'); document.getElementById('btn-role-cit').classList.toggle('cit', r==='citizen'); document.getElementById('stu-fields').classList.toggle('hidden', r!=='student'); }
     function submitKYC() { if (!document.getElementById('inp-mykad').value.trim()) { alert('請輸入大馬卡號碼 MyKad！'); return; } document.getElementById('kyc-status').innerHTML = '✅ 已通過實名認證與愛心公約簽署'; document.getElementById('kyc-status').style.color = '#16a34a'; document.getElementById('kyc-form').classList.add('hidden'); }
     window.initApp = loadOrders;
@@ -264,4 +281,5 @@
   </script>
 </body>
 </html>
+
 

@@ -164,7 +164,7 @@
       </div>
       <label>⏰ 預約日期與時間</label>
       <input id="inp-time" placeholder="例：明天上午 10:00 或 盡快安排" />
-      <label>💰 選擇服務費方案 (商品/醫藥墊付款憑收據另計)</label>
+      <label>💰 選擇服務費方案 (墊付款憑收據另計) <span onclick="checkDistance()" style="color:#0284c7;text-decoration:underline;cursor:pointer;margin-left:4px;">🗺️ 測算距離 ➔</span></label>
       <select id="inp-price"></select>
       <label>📝 具體需求備註</label>
       <textarea id="inp-notes" rows="2" placeholder="例：買兩斤菜心、一隻雞，記得拿收據"></textarea>
@@ -234,6 +234,21 @@
     }
 
     function closeModal() { document.getElementById('order-modal').classList.remove('show'); }
+    function checkDistance() {
+      var area = document.getElementById('inp-area').value;
+      var pickup = document.getElementById('inp-pickup').value.trim();
+      var addr = document.getElementById('inp-address').value.trim();
+      if (!addr) {
+        alert('請先填寫「送達/服務地址」才能幫您測算距離喔！');
+        return;
+      }
+      var dest = encodeURIComponent(addr + ' ' + area + ' Perak Malaysia');
+      var G = H + 'www.google.' + 'com/maps/';
+      var url = pickup
+        ? G + 'dir/?api=1&origin=' + encodeURIComponent(pickup + ' ' + area + ' Perak Malaysia') + '&destination=' + dest
+        : G + 'search/?api=1&query=' + dest;
+      window.open(url, '_blank');
+    }
 
     function triggerSOS() {
       var msg = '🆘【緊急求助 SOS】我正在使用霹靂幫手 PerakHelper，家中長輩可能需要緊急協助，請盡快聯繫我！';

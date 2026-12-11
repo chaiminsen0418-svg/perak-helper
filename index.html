@@ -164,8 +164,8 @@
       </div>
       <label>⏰ 預約日期與時間</label>
       <input id="inp-time" placeholder="例：明天上午 10:00 或 盡快安排" />
-      <label>💰 預估服務費 (RM)</label>
-      <input id="inp-price" type="number" value="15" />
+      <label>💰 選擇服務費方案 (商品/醫藥墊付款憑收據另計)</label>
+      <select id="inp-price"></select>
       <label>📝 具體需求備註</label>
       <textarea id="inp-notes" rows="2" placeholder="例：買兩斤菜心、一隻雞，記得拿收據"></textarea>
       <button id="btn-submit-order" class="btn btn-wa" onclick="submitOrder()">🚀 確認下單並跳轉 WhatsApp 客服</button>
@@ -196,11 +196,40 @@
     }
 
     function openModal(type, showElder) {
-      var cfg = { errand: { title: '🚗 預約代買跑腿', price: 10 }, care: { title: '❤️ 預約長者護工 (愛心守護)', price: 30 }, tutor: { title: '🎓 預約上門補習', price: 40 } };
+      var cfg = {
+        errand: {
+          title: '🚗 預約代買跑腿',
+          opts: [
+            { val: '10', text: 'RM 10.00 — 鄰近巴剎 / 便利店代買 (3公里內)' },
+            { val: '15', text: 'RM 15.00 — 跨區超市採購 / 排隊買藥 (3~8公里)' },
+            { val: '25', text: 'RM 25.00 — 大宗採買 / 多點順路代買' }
+          ]
+        },
+        care: {
+          title: '❤️ 預約長者護工 (愛心守護)',
+          opts: [
+            { val: '30', text: 'RM 30.00 — 居家陪伴 / 簡單照護 (2小時內)' },
+            { val: '50', text: 'RM 50.00 — 半天醫院陪診 / 掛號取藥 (4小時內)' },
+            { val: '80', text: 'RM 80.00 — 全天醫院陪診 / 專人照護' }
+          ]
+        },
+        tutor: {
+          title: '🎓 預約上門補習',
+          opts: [
+            { val: '40', text: 'RM 40.00 — UTAR/UPSI 大學生小學輔導 (1.5小時)' },
+            { val: '50', text: 'RM 50.00 — UTAR/UPSI 大學生中學輔導 (1.5小時)' },
+            { val: '65', text: 'RM 65.00 — 認證老師 / 考試衝刺輔導 (1.5小時)' }
+          ]
+        }
+      };
       curSrv = cfg[type].title;
       document.getElementById('modal-title').innerText = curSrv;
-      document.getElementById('inp-price').value = cfg[type].price;
+      var sel = document.getElementById('inp-price');
+      sel.innerHTML = cfg[type].opts.map(function(o) {
+        return '<option value="' + o.val + '">' + o.text + '</option>';
+      }).join('');
       document.getElementById('elder-fields').classList.toggle('hidden', !showElder);
+      document.getElementById('pickup-fields').classList.toggle('hidden', type === 'tutor');
       document.getElementById('order-modal').classList.add('show');
     }
 
@@ -212,19 +241,26 @@
     }
 
     async function submitOrder() {
-      var area = document.getElementById('inp-area').value, addr = document.getElementById('inp-address').value.trim();
-      var elder = document.getElementById('inp-elder').value.trim(), time = document.getElementById('inp-time').value.trim() || '盡快安排';
-      var price = parseFloat(document.getElementById('inp-price').value) || 15, notes = document.getElementById('inp-notes').value.trim();
-      if (!addr) { alert('請填寫詳細地址或地點！'); return; }
+      var area = document.getElementById('inp-area').value;
+      var pickup = document.getElementById('inp-pickup').value.trim();
+      var addr = document.getElementById('inp-address').value.trim();
+      var elder = document.getElementById('inp-elder').value.trim();
+      var time = document.getElementById('inp-time').value.trim() || '盡快安排';
+      var priceSel = document.getElementById('inp-price');
+      var price = parseFloat(priceSel.value) || 10;
+      var planText = priceSel.options[priceSel.selectedIndex].text;
+      var notes = document.getElementById('inp-notes').value.trim();
+      if (!addr) { alert('請填寫送達或上門服務的詳細地址！'); return; }
       var btn = document.getElementById('btn-submit-order');
       btn.disabled = true; btn.innerText = '⏳ 正在寫入雲端資料庫...';
-      var fullAddress = area + ' - ' + addr + (elder ? ' | 長輩: ' + elder : '') + ' | 時間: ' + time + (notes ? ' | 備註: ' + notes : '');
+      var routeStr = pickup ? ('[取貨/醫院: ' + pickup + ' ➔ 送達: ' + addr + ']') : addr;
+      var fullAddress = area + ' - ' + routeStr + (elder ? ' | 長輩: ' + elder : '') + ' | 時間: ' + time + (notes ? ' | 備註: ' + notes : '');
       try {
         var data = await sbFetch('orders', 'POST', [{ service_type: curSrv, address: fullAddress, status: 'pending', amount: price.toFixed(2) }]);
         btn.disabled = false; btn.innerText = '🚀 確認下單並跳轉 WhatsApp 客服';
         closeModal(); await loadOrders(); switchTab('orders');
         var oid = (data && data[0]) ? '#' + data[0].id : '';
-        var waMsg = '您好【霹靂幫手 PerakHelper】，我提交了新預約 ' + oid + '：\n📌 服務：' + curSrv + '\n📍 地區：' + area + '\n🏠 地址：' + addr + '\n' + (elder ? '👴 長輩：' + elder + '\n' : '') + '⏰ 時間：' + time + '\n💰 費用：RM ' + price.toFixed(2) + '\n📝 備註：' + (notes || '無');
+        var waMsg = '您好【霹靂幫手 PerakHelper】，我提交了新預約 ' + oid + '：\n📌 服務：' + curSrv + '\n📍 地區：' + area + '\n' + (pickup ? '🛒 取貨/醫院：' + pickup + '\n' : '') + '🏠 送達/服務地址：' + addr + '\n' + (elder ? '👴 長輩聯絡：' + elder + '\n' : '') + '⏰ 時間：' + time + '\n💰 服務費方案：' + planText + '\n🧾 墊付款項：憑官方收據實報實銷\n📝 備註：' + (notes || '無');
         window.open(H + 'wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(waMsg), '_blank');
       } catch (e) { btn.disabled = false; btn.innerText = '🚀 確認下單並跳轉 WhatsApp 客服'; alert('儲存失敗：' + e.message); }
     }

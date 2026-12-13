@@ -294,12 +294,18 @@
       sel.innerHTML = cfg[type].opts.map(function(o) {
         return '<option value="' + o.val + '">' + o.text + '</option>';
       }).join('');
-      document.getElementById('elder-fields').classList.toggle('hidden', !showElder);
-      document.getElementById('pickup-fields').classList.toggle('hidden', type === 'tutor');
-      document.getElementById('order-modal').classList.add('show');
+     var ef = document.getElementById('elder-fields');
+      if (ef) ef.classList.toggle('hidden', !showElder);
+      var pf = document.getElementById('pickup-fields');
+      if (pf) pf.classList.toggle('hidden', type === 'tutor');
+      var m = document.getElementById('order-modal');
+      if (m) { m.classList.add('show'); m.style.display = 'flex'; }
     }
 
-    function closeModal() { document.getElementById('order-modal').classList.remove('show'); }
+    function closeModal() {
+      var m = document.getElementById('order-modal');
+      if (m) { m.classList.remove('show'); m.style.display = 'none'; }
+    }
     function checkDistance() {
       var area = document.getElementById('inp-area').value;
       var pickup = document.getElementById('inp-pickup').value.trim();

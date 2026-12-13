@@ -338,9 +338,12 @@
         orders = data || [];
         var c = 0, p = 0, f = 0;
         orders.forEach(function(o) { var a = parseFloat(o.amount)||0; if(o.status==='forfeited'){c+=a*0.9;f++;} else if(o.status==='completed'){p+=a*0.1;} });
-        document.getElementById('pool-amt').innerText = 'RM ' + c.toFixed(2);
-        document.getElementById('platform-amt').innerText = 'RM ' + p.toFixed(2);
-        document.getElementById('charity-logs').innerText = f > 0 ? '❤️ 慈善基金動態：累計 ' + f + ' 筆違規罰沒佣金已撥入慈善基金池！' : '❤️ 慈善基金動態：暫無違規罰沒紀錄（所有愛心接單者目前皆表現良好）';
+    var ctEl = document.getElementById('charity-total');
+    if (ctEl) ctEl.innerText = 'RM ' + c.toFixed(2);
+    var ptEl = document.getElementById('platform-total');
+    if (ptEl) ptEl.innerText = 'RM ' + p.toFixed(2);
+    var logEl = document.getElementById('charity-logs');
+    if (logEl) logEl.innerText = f > 0 ? '❤️ 慈善基金動態：累計 ' + f + ' 筆違規罰沒佣金已撥入慈善基金池！' : '❤️ 慈善基金動態：暫無違規罰沒紀錄（所有愛心接單者目前皆表現良好）';
         var listEl = document.getElementById('orders-list'), provEl = document.getElementById('provider-orders-list');
         if (!orders.length) {
       if (listEl) listEl.innerHTML = '<div class="card-box" style="text-align:center;color:#64748b;">尚無預約訂單，快去首頁點擊服務體驗下單吧！</div>';

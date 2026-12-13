@@ -116,21 +116,36 @@
       </div>
       <div class="card-box">
         <div id="kyc-status" style="font-weight:800;color:#d97706;margin-bottom:8px;">⚠️ 完成身份認證即可接單</div>
-        <div id="kyc-form">
-          <input id="inp-mykad" placeholder="輸入大馬卡號碼 MyKad (例：020815-08-1234)" />
-          <div id="stu-fields">
-            <select id="inp-uni">
-              <option>UTAR 金寶拉曼大學</option>
-              <option>UPSI 丹絨馬林蘇丹依德理斯教育大學</option>
-              <option>UTP 國油大學</option>
-              <option>UiTM 霹靂分校</option>
-            </select>
-          </div>
-          <button class="btn btn-blue" onclick="submitKYC()">✅ 簽署愛心公約並認證</button>
+         <div id="kyc-card" class="card" style="border-top:4px solid #f59e0b;">
+      <h3>🪪 接單幫手實名認證 (KYC)</h3>
+      <p style="font-size:13px;color:#64748b;margin:6px 0 12px;">為保障長輩安全，須上傳大馬卡（MyKad）正面與手持自拍，經管理員核對本人無誤後發放通行碼方可搶單。</p>
+      <label>申請角色 / 院校</label>
+      <select id="kyc-role">
+        <option>UTAR 金寶拉曼大學 (學生兼職)</option>
+        <option>UPSI 丹絨馬林蘇丹依德理斯教育大學</option>
+        <option>UTP 國油大學 / UiTM 霹靂分校</option>
+        <option>長者護工 / 專業看護</option>
+        <option>認證老師 / 本地熱心車主</option>
+      </select>
+      <label>真實姓名 (須與大馬卡一致)</label>
+      <input id="kyc-name" placeholder="請輸入英文或中文全名" />
+      <label>WhatsApp 聯絡號碼</label>
+      <input id="kyc-phone" placeholder="例：012-3456789" />
+      <label>🪪 上傳身分證 / 大馬卡 (MyKad) 正面照</label>
+      <input id="kyc-id-photo" type="file" accept="image/*" onchange="previewImg(this, 'prev-id')" />
+      <img id="prev-id" class="hidden" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;" />
+      <label>🤳 上傳手持身分證自拍照 (須看清五官與證件)</label>
+      <input id="kyc-selfie-photo" type="file" accept="image/*" onchange="previewImg(this, 'prev-selfie')" />
+      <img id="prev-selfie" class="hidden" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;" />
+      <button class="btn btn-amber" onclick="submitKYC()">📤 提交資料並發送證件照至 WhatsApp 審核</button>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cbd5e1;">
+        <label style="margin-top:0;color:#0f172a;">🔑 已通過 WhatsApp 審核？輸入管理員發放的通行碼：</label>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input id="kyc-passcode" placeholder="輸入接單通行碼" style="margin-top:0;" />
+          <button class="btn btn-green" style="width:auto;margin-top:0;white-space:nowrap;" onclick="verifyPasscode()">解鎖接單</button>
         </div>
       </div>
-      <div class="sec-title">待接單任務池</div>
-          <div id="provider-orders-list"></div>
     </div>
 
     <div class="nav">
@@ -330,11 +345,29 @@
       } catch (e) { alert('更新失敗：' + e.message); }
     }
     function switchRole(r) { document.getElementById('btn-role-stu').classList.toggle('stu', r==='student'); document.getElementById('btn-role-cit').classList.toggle('cit', r==='citizen'); document.getElementById('stu-fields').classList.toggle('hidden', r!=='student'); }
-    function submitKYC() { if (!document.getElementById('inp-mykad').value.trim()) { alert('請輸入大馬卡號碼 MyKad！'); return; } document.getElementById('kyc-status').innerHTML = '✅ 已通過實名認證與愛心公約簽署'; document.getElementById('kyc-status').style.color = '#16a34a'; document.getElementById('kyc-form').classList.add('hidden'); }
-    window.initApp = loadOrders;
-    loadOrders();
-  </script>
-</body>
-</html>
+   function previewImg(input, imgId) {
+      var img = document.getElementById(imgId);
+      if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.classList.remove('hidden');
+      }
+    }
 
+    function submitKYC() {
+      var name = document.getElementById('kyc-name').value.trim();
+      var phone = document.getElementById('kyc-phone').value.trim();
+      var role = document.getElementById('kyc-role').value;
+      var idFile = document.getElementById('kyc-id-photo').files[0];
+      var selfieFile = document.getElementById('kyc-selfie-photo').files[0];
+      if (!name || !phone) { alert('請填寫真實姓名與 WhatsApp 號碼！'); return; }
+      if (!idFile || !selfieFile) { alert('請務必上傳「身分證正面照」與「手持身分證自拍照」兩張照片！'); return; }
+      alert('✅ 照片已檢核！接下來將跳轉至管理員 WhatsApp，請直接在對話框將剛才選擇的兩張證件照片發送給管理員核對，審核通過後將發放接單通行碼給您。');
+      var waMsg = '您好【霹靂幫手 管理員】，我要申請成為接單幫手（實名認證 KYC）：\n👤 姓名：' + name + '\n📱 電話：' + phone + '\n🎓 身分：' + role + '\n🪪 附件：我現在發送【大馬卡正面照】與【手持身分證自拍照】給您核對，請審核後發放接單通行碼，謝謝！';
+      window.open(H + 'wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(waMsg), '_blank');
+    }
+
+    function verifyPasscode() {
+      var code = document.getElementById('kyc-passcode').value.trim();
+      if (code !== 'PERAK888') {
+        alert('❌ 通行碼錯誤！請先上傳證件照並聯繫管理員 WhatsApp 核對人臉無誤後獲取通行碼。');
 

@@ -370,4 +370,14 @@
       var code = document.getElementById('kyc-passcode').value.trim();
       if (code !== 'PERAK888') {
         alert('❌ 通行碼錯誤！請先上傳證件照並聯繫管理員 WhatsApp 核對人臉無誤後獲取通行碼。');
+        return;
+      }
+      isVerified = true;
+      var st = document.getElementById('kyc-status');
+      if (st) { st.style.color = '#059669'; st.innerText = '✅ 已通過實名認證（人臉與大馬卡核驗無誤）'; }
+      var card = document.getElementById('kyc-card');
+      if (card) card.classList.add('hidden');
+      alert('🎉 認證通過！您已正式獲得【霹靂幫手】接單資格，現在可以開始搶單了！');
+      loadOrders();
+    }
 

@@ -1,0 +1,9 @@
+{
+  "name": "perak-helper",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^0.1.1",
+    "formidable": "^3.5.1"
+  }
+}

@@ -161,7 +161,85 @@
           <label>🤳 上傳手持身分證自拍照 (須看清五官與證件)</label>
           <input id="kyc-selfie-photo" type="file" accept="image/*" onchange="previewImg(this, 'prev-selfie')" />
           <img id="prev-selfie" class="hidden" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;" />
-          <button class="btn btn-amber" onclick="submitKYC()">📤 提交資料並發送證件照至 WhatsApp 審核</button>
+          <div style="margin: 14px 0; padding: 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;">
+  <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 13.5px; color: #334155;">
+    <input type="checkbox" id="agreePolicyCheckbox" onchange="toggleKycSubmitBtn()" style="margin-top: 3px; width: 17px; height: 17px; accent-color: #d97706;">
+    <span>
+      本人已細閱並同意
+      <a href="javascript:void(0)" onclick="openPolicyModal()" style="color: #d97706; font-weight: bold; text-decoration: underline;">
+        《霹靂幫手服務與收據報銷規範》（中/Eng/BM）
+      </a>
+      <br><small style="color: #64748b;">（含單筆墊支上限 RM 150、24小時結算，及虐老/棄單違規罰沒 90% 佣金捐入霹靂慈善基金池）</small>
+    </span>
+  </label>
+
+  <!-- 保留你原本的 btn btn-amber 與 submitKYC() 函數，預設鎖定 -->
+  <button id="kycSubmitBtn" class="btn btn-amber" disabled onclick="submitKYC()" style="opacity: 0.5; cursor: not-allowed; margin-top: 10px;">
+    📤 請先勾選同意上方規範以提交審核
+  </button>
+</div>
+
+<!-- 三語規範彈出視窗 (Modal) -->
+<div id="policyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center;">
+  <div style="background: #fff; width: 90%; max-width: 520px; max-height: 80vh; border-radius: 12px; padding: 20px; overflow-y: auto; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+    <button onclick="closePolicyModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+    <h3 style="margin-top: 0; color: #d97706;">📜 霹靂幫手服務與收據報銷規範</h3>
+    
+    <!-- 語言切換按鈕 -->
+    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+      <button type="button" onclick="switchPolicyLang('zh')" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d97706; background: #d97706; color: #fff; cursor: pointer;">中文</button>
+      <button type="button" onclick="switchPolicyLang('en')" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d97706; background: #fff; color: #d97706; cursor: pointer;">English</button>
+      <button type="button" onclick="switchPolicyLang('bm')" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #d97706; background: #fff; color: #d97706; cursor: pointer;">Bahasa Melayu</button>
+    </div>
+
+    <!-- 條款內容區 -->
+    <div id="policyContent" style="font-size: 13.5px; line-height: 1.6; color: #334155;">
+      <p><strong>1. 服務與守護原則：</strong>須準時到達（遲到須提前30分鐘報備），嚴格核對代買商品與長輩醫藥單據。</p>
+      <p><strong>2. 墊支上限（RM 150）：</strong>單次任務自行墊支上限為 <strong>RM 150</strong>。超額須事先獲管理員批核，否則不予即時報銷。</p>
+      <p><strong>3. 官方收據與結算：</strong>必須上傳清晰<strong>正本機印收據</strong>及電子支付截圖（TNG/DuitNow），AI 核對無誤後 <strong>24 小時內</strong> 轉帳（實拿 90% 服務費 + 100% 貨款）。</p>
+      <p><strong>4. 違規與慈善罰沒：</strong>因疏忽損壞遺失商品須按原價賠償；若發生中途棄單、失聯超 1 小時或虐待欺騙長者，<strong>90% 佣金將全數沒收捐入「霹靂慈善基金池」</strong>並永久封號。</p>
+    </div>
+
+    <button type="button" onclick="acceptAndCloseModal()" style="width: 100%; margin-top: 15px; padding: 10px; background: #16a34a; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+      ✅ 我已閱讀並完全同意 / I Agree / Saya Setuju
+    </button>
+  </div>
+</div>
+
+<script>
+  function toggleKycSubmitBtn() {
+    const checkbox = document.getElementById('agreePolicyCheckbox');
+    const btn = document.getElementById('kycSubmitBtn');
+    if (checkbox.checked) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      btn.innerText = '📤 提交資料並發送證件照至 WhatsApp 審核';
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      btn.style.cursor = 'not-allowed';
+      btn.innerText = '📤 請先勾選同意上方規範以提交審核';
+    }
+  }
+  function openPolicyModal() { document.getElementById('policyModal').style.display = 'flex'; }
+  function closePolicyModal() { document.getElementById('policyModal').style.display = 'none'; }
+  function acceptAndCloseModal() {
+    document.getElementById('agreePolicyCheckbox').checked = true;
+    toggleKycSubmitBtn();
+    closePolicyModal();
+  }
+  function switchPolicyLang(lang) {
+    const content = document.getElementById('policyContent');
+    if (lang === 'zh') {
+      content.innerHTML = `<p><strong>1. 服務與守護原則：</strong>須準時到達（遲到須提前30分鐘報備），嚴格核對代買商品與長輩醫藥單據。</p><p><strong>2. 墊支上限（RM 150）：</strong>單次任務自行墊支上限為 <strong>RM 150</strong>。超額須事先獲管理員批核，否則不予即時報銷。</p><p><strong>3. 官方收據與結算：</strong>必須上傳清晰<strong>正本機印收據</strong>及電子支付截圖（TNG/DuitNow），AI 核對無誤後 <strong>24 小時內</strong> 轉帳（實拿 90% 服務費 + 100% 貨款）。</p><p><strong>4. 違規與慈善罰沒：</strong>因疏忽損壞遺失商品須按原價賠償；若發生中途棄單、失聯超 1 小時或虐待欺騙長者，<strong>90% 佣金將全數沒收捐入「霹靂慈善基金池」</strong>並永久封號。</p>`;
+    } else if (lang === 'en') {
+      content.innerHTML = `<p><strong>1. Service & Elderly Care:</strong> Arrive on time (notify 30 mins early if delayed). Verify all purchased items & clinic receipts carefully.</p><p><strong>2. Advance Payment Cap (RM 150):</strong> Max self-advance is <strong>RM 150</strong> per task. Excess amounts require prior admin approval.</p><p><strong>3. Official Receipt & Payout:</strong> Upload clear <strong>printed Official Receipt</strong> & e-wallet screenshot (TNG/DuitNow). AI verification ensures payout within <strong>24 hours</strong> (90% service fee + 100% reimbursement).</p><p><strong>4. Breach & Charity Forfeiture:</strong> Compensate original cost for damaged/lost goods. Task abandonment (>1 hr unreachable) or elderly abuse results in <strong>100% forfeiture of your 90% commission to the Perak Charity Pool</strong> and permanent ban.</p>`;
+    } else if (lang === 'bm') {
+      content.innerHTML = `<p><strong>1. Piawaian Tugas & Penjagaan Warga Emas:</strong> Tiba tepat pada masa (maklum 30 minit awal jika lewat). Semak barang & resit klinik dengan teliti.</p><p><strong>2. Had Pendahuluan (RM 150):</strong> Had maksimum pendahuluan sendiri ialah <strong>RM 150</strong>. Lebihan memerlukan kelulusan awal admin.</p><p><strong>3. Resit Rasmi & Bayaran:</strong> Muat naik <strong>Resit Rasmi bercetak</strong> & tangkapan skrin bayaran (TNG/DuitNow). Semakan AI membolehkan bayaran dalam <strong>24 jam</strong> (90% komisen + 100% kos barang).</p><p><strong>4. Pelanggaran & Sumbangan Amal:</strong> Ganti rugi kos asal jika barang rosak/hilang. Pembatalan tugas separuh jalan (>1 jam gagal dihubungi) atau pengabaian warga emas akan menyebabkan <strong>90% komisen dirampas dan disumbangkan ke Tabung Amal Perak</strong>.</p>`;
+    }
+  }
+</script>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cbd5e1;">
             <label style="margin-top:0;color:#0f172a;">🔑 已通過 WhatsApp 審核？輸入管理員發放的通行碼：</label>
@@ -358,13 +436,96 @@
           var btns = (!isD && !isF) ? '<div class="btn-row"><button class="btn btn-green" onclick="updateStatus(' + o.id + ', \'completed\')">🧾 核對收據並完成</button><button class="btn btn-red" onclick="updateStatus(' + o.id + ', \'forfeited\')">🚨 違規罰沒捐慈善</button></div>' : '';
           return '<div class="order-card ' + (isF?'forfeited':'') + '"><div class="srv-top"><h4>' + o.service_type + ' #' + o.id + '</h4><span style="font-weight:900;color:#0f766e;">RM ' + amt.toFixed(2) + '</span></div><div style="font-size:12px;margin-bottom:6px;">狀態：' + st + '</div><div class="elder-box">📍 ' + o.address + '</div><div class="split-tag">💰 接單實拿 RM ' + (amt*0.9).toFixed(2) + ' (90%) ｜ 平台 RM ' + (amt*0.1).toFixed(2) + ' (10%)</div><div class="map-bar"><span>🗺️ 霹靂州地圖定位</span><a href="' + mapUrl + '" target="_blank">開啟地圖 ➔</a></div>' + btns + '</div>';
         }).join('');
-        var pend = orders.filter(function(o) { return o.status === 'pending'; });
-        provEl.innerHTML = !pend.length ? '<div class="card-box" style="text-align:center;color:#64748b;">目前所有訂單都已被接走囉！</div>' : pend.map(function(o) {
-          return '<div class="order-card"><div class="srv-top"><h4>' + o.service_type + ' #' + o.id + '</h4><span style="color:#16a34a;font-weight:800;">實拿 RM ' + ((parseFloat(o.amount)||0)*0.9).toFixed(2) + '</span></div><div class="elder-box">📍 ' + o.address + '</div><button class="btn btn-blue" onclick="updateStatus(' + o.id + ', \'accepted\')">⚡ 立即搶單接下任務</button></div>';
-        }).join('');
-      } catch (e) { document.getElementById('db-status').innerText = '🔴 連線異常'; document.getElementById('charity-logs').innerText = '⚠️ 資料庫連線失敗：' + e.message; }
-    }
+         // 1. 過濾「進行中(accepted)」與「待搶單(pending)」的訂單
+  var activeJobs = orders.filter(function(o) { return o.status === 'accepted'; });
+  var pend = orders.filter(function(o) { return o.status === 'pending'; });
 
+  // 2. 渲染「進行中任務（內建 AI 拍照核單上傳區）」
+  var activeHtml = activeJobs.map(function(o) {
+    var fee = parseFloat(o.amount) || 0;
+    var comm90 = (fee * 0.9).toFixed(2);
+    return '<div class="order-card" style="border-left: 4px solid #0284c7; background: #f8fafc;">' +
+      '<div class="srv-top"><h4>🛵 進行中：' + o.service_type + ' #' + o.id + '</h4>' +
+      '<span style="color:#0284c7;font-weight:800;">實拿 90%：RM ' + comm90 + '</span></div>' +
+      '<div class="elder-box">📍 ' + o.address + '<br><small style="color:#64748b;">備註：' + (o.notes || '無') + '</small></div>' +
+      
+      // AI 拍照上傳區塊（免填金額）
+      '<div style="margin-top:10px; padding:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:12.5px;">' +
+        '<div style="font-weight:bold; color:#1e40af; margin-bottom:6px;">📸 完工上傳憑證（AI 自動核對 RM150 上限 & 算帳）</div>' +
+        '<div style="margin-bottom:5px;">1. 官方機印收據*：<input type="file" id="rec-' + o.id + '" accept="image/*" style="font-size:12px;"></div>' +
+        '<div style="margin-bottom:5px;">2. 電子支付截圖*：<input type="file" id="pay-' + o.id + '" accept="image/*" style="font-size:12px;"></div>' +
+        '<div style="margin-bottom:8px;">3. 交收/陪診現場照*：<input type="file" id="del-' + o.id + '" accept="image/*" style="font-size:12px;"></div>' +
+        '<button class="btn btn-blue" style="width:100%; margin:0;" onclick="runAiVerify(' + o.id + ', ' + fee + ', \'' + (o.notes || '').replace(/'/g, "") + '\')">🤖 提交照片並啟動 AI 自動核帳</button>' +
+        '<div id="ai-res-' + o.id + '" style="display:none; margin-top:8px; padding:8px; border-radius:6px; line-height:1.5;"></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // 3. 渲染「待接單任務池（保留你原本的邏輯）」
+  var pendHtml = !pend.length ? '<div class="card-box" style="text-align:center;color:#64748b;">目前所有訂單皆已被接走囉！</div>' : pend.map(function(o) {
+    return '<div class="order-card"><div class="srv-top"><h4>' + o.service_type + ' #' + o.id + '</h4><span style="color:#16a34a;font-weight:800;">實拿 RM ' + ((parseFloat(o.amount)||0)*0.9).toFixed(2) + '</span></div><div class="elder-box">📍 ' + o.address + '</div><button class="btn btn-blue" onclick="updateStatus(' + o.id + ',\'accepted\')">🙋‍♂️ 立即搶單接下任務</button></div>';
+  }).join('');
+
+  // 4. 合併顯示到接單中心
+  if (provEl) {
+      provEl.innerHTML = (activeHtml ? '<div style="font-weight:bold;color:#0284c7;margin:8px 0;">🔥 進行中任務（待上傳收據核帳）</div>' + activeHtml : '') +
+                         '<div style="font-weight:bold;color:#475569;margin:12px 0 8px 0;">📋 待搶單任務池</div>' + pendHtml;
+    }
+  } catch (e) {
+    document.getElementById('db-status').innerText = '🔴 連線異常';
+    if (document.getElementById('charity-logs')) {
+      document.getElementById('charity-logs').innerText = '⚠️ 資料庫連線失敗：' + e.message;
+    }
+  }
+}
+
+// 5. 補上 AI 自動核帳執行函數
+async function runAiVerify(orderId, serviceFee, orderNotes) {
+  var recFile = document.getElementById('rec-' + orderId).files[0];
+  var payFile = document.getElementById('pay-' + orderId).files[0];
+  var delFile = document.getElementById('del-' + orderId).files[0];
+  var resBox = document.getElementById('ai-res-' + orderId);
+
+  if (!recFile || !payFile || !delFile) {
+    alert('⚠️ 請完整上傳 3 張照片（官方機印收據、電子支付截圖、現場交收照）！');
+    return;
+  }
+
+  resBox.style.display = 'block';
+  resBox.style.background = '#e0f2fe';
+  resBox.style.color = '#0369a1';
+  resBox.innerHTML = '⏳ <strong>AI 正在識別收據金額與核對 RM 150 上限，請稍候...</strong>';
+
+  var formData = new FormData();
+  formData.append('order_id', orderId);
+  formData.append('service_fee', serviceFee);
+  formData.append('order_notes', orderNotes);
+  formData.append('receipt_image', recFile);
+  formData.append('payment_image', payFile);
+  formData.append('delivery_image', delFile);
+
+  try {
+    var response = await fetch('/api/verify-receipt', { method: 'POST', body: formData });
+    var data = await response.json();
+
+    if (!data.has_anomaly) {
+      resBox.style.background = '#dcfce7';
+      resBox.style.color = '#166534';
+      resBox.innerHTML = '✅ <strong>AI 核帳通過！</strong><br>' +
+        '• 實報實銷貨款：<strong>RM ' + data.approved_reimbursement.toFixed(2) + '</strong><br>' +
+        '• 您的 90% 佣金：<strong>RM ' + data.helper_commission_90.toFixed(2) + '</strong><br>' +
+        '• 💰 <strong>總計應收：RM ' + data.total_payout_to_helper.toFixed(2) + '</strong>（24小時內結算）';
+    } else {
+      resBox.style.background = '#fef3c7';
+      resBox.style.color = '#92400e';
+      resBox.innerHTML = '⚠️ <strong>AI 發現異常，已轉交管理員覆核：</strong><br>' + data.anomaly_reason;
+    }
+  } catch (err) {
+    resBox.style.background = '#fee2e2';
+    resBox.style.color = '#991b1b';
+    resBox.innerHTML = '❌ 尚未連接後端 AI 接口（/api/verify-receipt），請先部署後端 API 或直接將照片發送至 WhatsApp 客服核對。';
+  }
+}
     var isAdmin = false;
     async function updateStatus(id, status) {
       if (status === 'completed' || status === 'forfeited') {
